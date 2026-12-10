@@ -1,0 +1,85 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "An empty ground set has rank and corank zero. A rank-zero matroid on n elements has g = n, and a full-rank matroid has g = 0.",
+      "clause": "finite-matroid-and-corank",
+      "conclusion": "The Lean equation g = n - B.card fixes the number of cycles as the ground-set cardinality minus rank. This definition feeds the cycle-system antecedent of the question.",
+      "definitions": "Every basis has cardinality r(M), and M.E = Set.univ makes the actual ground set have cardinality n. Existence of a basis of size n minus g expresses the paper’s corank condition.",
+      "dependencies": "Mathlib supplies Matroid.IsBase and Finset.card. Section 2.1 identifies the rank with the cardinality of any basis and the corank with the size difference.",
+      "hypotheses": "The full-ground equality applies to the enclosing target. The corank conjunct uses a basis so that its size refers to the matroid rank and agrees with Section 2.1.",
+      "nonvacuity": "Finite matroids have a basis and a finite ground set admits a labeling by Fin n. The basis existential expresses corank without adding a restriction on the matroid.",
+      "quantifiers": "The outer binders range over n, g, every matroid on Fin n, and every family indexed by Fin g. These cover every finite ground set and every indexed cycle family under relabeling.",
+      "scope_and_credit": "The finite matroid and corank conventions come from Corry, Dochtermann, McClain, Perkinson, and Yi in Section 2.1, page 5 of the frozen preprint version.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "With g = 0 there are no nonempty index sets. With g positive a singleton index set tests the member itself, so an empty cycle member cannot pass.",
+      "clause": "cycle-and-unique-union",
+      "conclusion": "Every nonempty indexed subfamily has a dependent unique union, as required in Definition 3.3. A repeated member would give an empty, independent unique union for the corresponding pair.",
+      "definitions": "Finset.filter counts indices containing e and keeps count exactly one as in Definition 3.1. Every point of each C i lies in a circuit contained in C i, expressing a union of circuits.",
+      "dependencies": "This clause uses Mathlib IsCircuit and Indep, and depends on the paper’s equivalence of dependence with circuit containment and its definition of an ordinary union of circuits.",
+      "hypotheses": "The full-ground condition ensures the unique union is a subset of the matroid ground. For such subsets, the dependence test is equivalent to containing a circuit by Section 2.1.",
+      "nonvacuity": "A one-cycle system for the rank-two matroid of a triangle satisfies the condition because its unique union is the whole circuit. The condition therefore admits nontrivial examples.",
+      "quantifiers": "The membership condition covers every index and every element of its cycle. The final condition quantifies over every nonempty finite subset of the indices.",
+      "scope_and_credit": "Definitions 3.1 and 3.3 and Section 2.1 provide the hypotheses. The cycle test admits the non-circuit cycle systems explicitly allowed in Remark 3.4.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For g = 0 the function has empty domain and degree zero. The Lean universal condition imposes no inequality for the empty active set, as in Definition 4.1.",
+      "clause": "coparking-function-and-degree",
+      "conclusion": "IsCoparking checks a i < card (C i intersect uniqueUnion C active). The equality in the target reads its degree as the sum of a over Fin g.",
+      "definitions": "The vector is a function Fin g to Nat. Intersecting C i with the unique union gives the finite set counted in Definition 4.1, and the final target sums over every coordinate.",
+      "dependencies": "The check uses the local uniqueUnion definition and Mathlib finite-set cardinality and natural-number summation. Proposition 4.4 and Section 5.2 justify the algorithm’s codomain.",
+      "hypotheses": "The inequality uses the original cycle family and is checked for nonempty index sets. The algorithm’s working cycles only determine which coordinate increments to count.",
+      "nonvacuity": "For every nonempty subfamily a dependent unique union has an element in exactly one selected member. This gives the required index for the zero vector.",
+      "quantifiers": "For every nonempty active index set there is an index i in that set with the required strict inequality. All coordinates belong to the natural numbers.",
+      "scope_and_credit": "Definition 4.1 on page 15 is the source of the coparking test and degree. Relabeling the family changes coordinate labels and preserves the sum.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty active set returns the zero function even with zero fuel. Each selected element leaves the union of active cycles permanently, so n steps suffice on a ground set of size n.",
+      "clause": "basis-to-coparking-algorithm",
+      "conclusion": "The outside-basis branch erases the index. The inside-basis branch erases the element from that cycle and increments its coordinate on return. The empty active set starts the returned sum of increments at zero.",
+      "definitions": "Ranks encode the ground-set order. Mapping back the maximum rank produces the Algorithm 2 element, and the set of containing active indices is a singleton.",
+      "dependencies": "The correspondence uses Definition 3.1 and Algorithm 2 on page 21. The basis-to-coparking codomain follows from Section 5.2, using Propositions 3.6 and 4.4.",
+      "hypotheses": "The target calls the recursion on a basis and the complete index set. Erasing an element from a working cycle only happens for an element inside that basis.",
+      "nonvacuity": "For a nonempty live index set, its original unique union contains a circuit and therefore an element outside B. Working cycles only lost elements of B, so this element is still uniquely covered.",
+      "quantifiers": "For a fixed finite ground set, family, linear order and basis, the recursion follows one deterministic path. The main proposition applies it to every basis under the chosen order.",
+      "scope_and_credit": "Algorithm 2 is the authors’ map from bases to coparking functions. Algorithm 3 is its inverse in the same section, giving the same preservation condition in the reversed orientation.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An empty basis gives zero, and a basis equal to the ground set gives zero because there is no outside exchange element. Coloop elements cannot be removed in a basis exchange.",
+      "clause": "internal-passivity",
+      "conclusion": "An element contributes exactly when a smaller ground element can replace it and still give a basis. This reproduces internal passivity as defined in Section 6.3.",
+      "definitions": "Order values compare positions in the same permutation used by Algorithm 2. Erasing e and inserting f produces the exchanged basis candidate, and the filter cardinality counts each passive element once.",
+      "dependencies": "The check uses Mathlib IsBase and Finset filtering and the common rank permutation. Section 6.3, page 22, supplies the smaller-element exchange condition.",
+      "hypotheses": "The enclosing theorem assumes that B is a basis. A replacement that yields another basis must be outside B, since a replacement from B with f distinct from e would lower its cardinality.",
+      "nonvacuity": "A basis that contains a larger element of a parallel pair can replace it by the smaller one. Thus the existential detects ordinary passive elements in nontrivial matroids.",
+      "quantifiers": "The filter ranges over elements e of the given basis. For each e the existential ranges over a ground element f outside B of strictly smaller rank.",
+      "scope_and_credit": "The authors define internal passivity at the start of Section 6.3. The question compares the count of internally passive elements with degree in the lead-in on page 23.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Empty ground and empty cycle families enter the universal statement. On a rank-zero matroid the empty basis makes each branch drop an index, giving degree and passive count both zero.",
+      "clause": "one-order-for-all-bases",
+      "conclusion": "The final equality requires basis-by-basis preservation of the degree and the passive count. The returned vector is fixed by the equation to some a for the specified algorithm.",
+      "definitions": "A permutation ranks the entire labeled ground set. The computed natural-number vector and internalPassiveCount use the same rank function, and degree is the finite coordinate sum.",
+      "dependencies": "The degree uses Definition 4.1, the chosen map uses Algorithms 2 and 3 in Section 5.2, and the order comparison for passivity uses Section 6.3.",
+      "hypotheses": "The antecedents require the declared ground set and a cycle system, and the inner implication applies to every basis. The codomain conjunct records the property of the specified map in Section 5.2.",
+      "nonvacuity": "The basis-map call must return a vector and the equality must hold for each basis. The finite ranks can represent every proposed linear order, and the cycle-system hypotheses allow nontrivial matroids.",
+      "quantifiers": "For every finite matroid and each of its cycle systems there is one ground-set order before the universal quantifier over bases. The vector depends on the basis via Algorithm 2.",
+      "scope_and_credit": "Question 6.7 and its preceding paragraphs on page 23 give the orientation and shared order. Theorem 4.5 supplies equality of distributions, and the question asks for equality along the specified map.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "a26065cccca34504ff2718a7b457ec7baa9bd8fea028667e2e8f495814ef0fee",
+  "repository": "lean4human/L4H-20261210-042338-F519-CorryQuestion67CoparkingActivityOrder",
+  "reviewer_operation": "site-review-XvcTHfbMUkN0QXns0eyGVHIBp8HrEipyLhvCx9HYIN8",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The reviewer compared the fixed v1 Question 6.7 and the preceding activity discussion with both decoded translations, the frozen README and the exact target bytes. The six clauses cover the finite ground and corank, the cycle-system test, the coparking condition and degree, Algorithm 2, internal passivity, and the quantifier that places one common ground-set order before all bases. Section 5.2 establishes that Algorithm 2 is the inverse of Algorithm 3, so either orientation expresses the same equality on corresponding pairs.",
+  "source_digest": "df6e5d4cf29c1447d587919cb646b22c8f674eefb0c018aff0310d7338cf0e54",
+  "target_id": "proposition"
+}
