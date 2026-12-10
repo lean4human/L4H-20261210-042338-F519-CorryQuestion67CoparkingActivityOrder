@@ -1,0 +1,109 @@
+{
+  "clauses": [
+    {
+      "excerpt": "A matroid cycle is a union of circuits. A cycle system $\\mathcal C=(C_i)_{i\\in[g]}$ consists of $g=|E(M)|-r(M)$ cycles.",
+      "id": "finite-matroid-and-corank",
+      "lean_fragment": "  (∃ B : Finset (Fin n), M.IsBase (B : Set (Fin n)) ∧ g = n - B.card) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A matroid cycle is a union of circuits. A cycle system $\\mathcal C=(C_i)_{i\\in[g]}$ consists of $g=|E(M)|-r(M)$ cycles. For every nonempty index set $\\sigma\\subseteq[g]$, its unique union $C_\\sigma$ consists of the elements occurring in exactly one $C_i$ with $i\\in\\sigma$, and $C_\\sigma$ must contain a circuit.",
+      "id": "cycle-and-unique-union",
+      "lean_fragment": "def CorryActivityOrder.uniqueUnion {n g : ℕ}\n    (C : Fin g → Finset (Fin n)) (active : Finset (Fin g)) : Finset (Fin n) :=\n  Finset.univ.filter fun e => (active.filter fun i => e ∈ C i).card = 1\n\n/-- Definitions 3.1 and 3.3, for a matroid with ground set `Fin n`.\nThe unique-union condition also rules out repeated members. -/\ndef CorryActivityOrder.IsCycleSystem {n g : ℕ}\n    (M : Matroid (Fin n)) (C : Fin g → Finset (Fin n)) : Prop :=\n  (∃ B : Finset (Fin n), M.IsBase (B : Set (Fin n)) ∧ g = n - B.card) ∧\n  (∀ i e, e ∈ C i →\n    ∃ D : Finset (Fin n), M.IsCircuit (D : Set (Fin n)) ∧ e ∈ D ∧ D ⊆ C i) ∧\n  ∀ active : Finset (Fin g), active.Nonempty →\n    ¬ M.Indep (CorryActivityOrder.uniqueUnion C active : Set (Fin n))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A coparking function is a vector $a=(a_i)_{i\\in[g]}$ of nonnegative integers such that for every nonempty $\\sigma\\subseteq[g]$ there is an $i\\in\\sigma$ with $a_i<|C_i\\cap C_\\sigma|$. Its degree is $\\deg(a)=\\sum_{i\\in[g]}a_i$.",
+      "id": "coparking-function-and-degree",
+      "lean_fragment": "def CorryActivityOrder.IsCoparking {n g : ℕ}\n    (C : Fin g → Finset (Fin n)) (a : Fin g → ℕ) : Prop :=\n  ∀ active : Finset (Fin g), active.Nonempty →\n    ∃ i ∈ active, a i < (C i ∩ CorryActivityOrder.uniqueUnion C active).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In Algorithm 2 of Section 5.2, start with all indices active and all coordinates zero. While some indices are active, take the $\\xi$-greatest element $e$ of the current unique union of the active cycles and the unique active index $i$ whose cycle contains $e$. If $e\\notin B$, remove $i$ from the active indices. If $e\\in B$, remove $e$ from the current $C_i$ and add one to $a_i$. The resulting vector is $\\Phi_{\\mathcal C,\\xi}(B)$.",
+      "id": "basis-to-coparking-algorithm",
+      "lean_fragment": "noncomputable def CorryActivityOrder.basisToCoparking {n g : ℕ}\n    (order : Equiv.Perm (Fin n)) (B : Finset (Fin n)) :\n    ℕ → Finset (Fin g) → (Fin g → Finset (Fin n)) → Option (Fin g → ℕ)\n  | 0, active, _ => if active = ∅ then some (fun _ => 0) else none\n  | steps + 1, active, C =>\n    if active = ∅ then some (fun _ => 0)\n    else\n      let ranks := (CorryActivityOrder.uniqueUnion C active).map order.toEmbedding\n      if h : ranks.Nonempty then\n        let e := order.symm (ranks.max' h)\n        let containing := active.filter fun i => e ∈ C i\n        if hi : containing.Nonempty then\n          let i := containing.max' hi\n          if e ∈ B then\n            let nextCycles := fun j => if j = i then (C j).erase e else C j\n            (CorryActivityOrder.basisToCoparking order B steps active nextCycles).map fun a j =>\n              if j = i then a j + 1 else a j\n          else CorryActivityOrder.basisToCoparking order B steps (active.erase i) C\n        else none\n      else none",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "An element $e\\in B$ is internally passive if some $f\\in E(M)\\setminus B$ satisfies $f<_\\xi e$ and $(B\\setminus\\{e\\})\\cup\\{f\\}$ is a basis of $M$.",
+      "id": "internal-passivity",
+      "lean_fragment": "noncomputable def CorryActivityOrder.internalPassiveCount {n : ℕ}\n    (M : Matroid (Fin n)) (order : Equiv.Perm (Fin n)) (B : Finset (Fin n)) : ℕ := by\n  classical\n  exact (B.filter fun e =>\n    ∃ f : Fin n, f ∉ B ∧ order f < order e ∧\n      M.IsBase (↑(insert f (B.erase e)) : Set (Fin n))).card",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every finite matroid $M$ and every cycle system $\\mathcal C$ of $M$, does there exist a linear order $\\xi$ on the ground set $E(M)$ such that, for every basis $B$ of $M$, the coparking function $\\Phi_{\\mathcal C,\\xi}(B)$ assigned to $B$ by the bijection of Section 5.2 satisfies\n$$\n\\deg\\bigl(\\Phi_{\\mathcal C,\\xi}(B)\\bigr)=|\\operatorname{IP}_\\xi(B)|.\n$$\nHere $\\operatorname{IP}_\\xi(B)$ is the set of internally passive elements of $B$ under $\\xi$. The same order $\\xi$ determines the bijection and the internal passivity of every basis.",
+      "id": "one-order-for-all-bases",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n g : ℕ) (M : Matroid (Fin n)) (C : Fin g → Finset (Fin n)),\n    M.E = Set.univ →\n    CorryActivityOrder.IsCycleSystem M C →\n    ∃ order : Equiv.Perm (Fin n), ∀ B : Finset (Fin n),\n      M.IsBase (B : Set (Fin n)) →\n      ∃ a : Fin g → ℕ,\n        CorryActivityOrder.basisToCoparking order B n Finset.univ C = some a ∧\n        CorryActivityOrder.IsCoparking C a ∧\n        (∑ i : Fin g, a i) = CorryActivityOrder.internalPassiveCount M order B",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ef8deb0e4284b799897a1496b9c531cf57f5e27e",
+  "reading": {
+    "en": {
+      "contribution": "The Lean proposition labels a finite ground set, uses a permutation to rank its elements, and expresses Algorithm 2 and the smaller-element basis exchange on those same ranks to state the open order-existence claim.",
+      "credit": "Scott Corry, Anton Dochtermann, Solís McClain, David Perkinson, and Lixing Yi pose Question 6.7 in arXiv:2509.11460v1, Section 6.3, page 23. Sections 5.2 and 6.3 credit the specified map and earlier cographic work respectively.",
+      "motivation": "Theorem 4.5 and Section 6.3 equate the distributions of coparking degree and the number of internally passive elements. Question 6.7 asks whether the authors’ explicit bijection realizes the equality on each basis for a suitable ground-set order.",
+      "statement": "For every finite matroid $M$ and every cycle system $\\mathcal C$ of $M$, does there exist a linear order $\\xi$ on the ground set $E(M)$ such that, for every basis $B$ of $M$, the coparking function $\\Phi_{\\mathcal C,\\xi}(B)$ assigned to $B$ by the bijection of Section 5.2 satisfies\n$$\n\\deg\\bigl(\\Phi_{\\mathcal C,\\xi}(B)\\bigr)=|\\operatorname{IP}_\\xi(B)|.\n$$\nHere $\\operatorname{IP}_\\xi(B)$ is the set of internally passive elements of $B$ under $\\xi$. The same order $\\xi$ determines the bijection and the internal passivity of every basis.",
+      "title": "Corry et al.’s Question 6.7 on an activity-preserving order for the coparking bijection"
+    },
+    "zh": {
+      "contribution": "Lean 用有限编号表示底集，以排列给元素赋予名次，并用同一名次实现算法 2 及内部被动性的换基条件，从而陈述底集次序的存在性问题。",
+      "credit": "Scott Corry、Anton Dochtermann、Solís McClain、David Perkinson 和 Lixing Yi 在 arXiv:2509.11460v1 第 6.3 节第 23 页提出问题 6.7。指定双射见第 5.2 节，余图拟阵的既有工作由第 6.3 节归功于 Cori 与 Le Borgne。",
+      "motivation": "定理 4.5 与第 6.3 节说明 coparking function 的度数和基的内部被动元素数有相同分布。问题 6.7 询问能否通过选择底集次序，使作者构造的双射对每个基保持这项等式。",
+      "statement": "给定任意有限拟阵 $M$ 及其任意环系 $\\mathcal C$，是否存在底集 $E(M)$ 上的线性次序 $\\xi$，使得对 $M$ 的每个基 $B$，第 5.2 节双射为 $B$ 指定的 coparking function $\\Phi_{\\mathcal C,\\xi}(B)$ 都满足\n$$\n\\deg\\bigl(\\Phi_{\\mathcal C,\\xi}(B)\\bigr)=|\\operatorname{IP}_\\xi(B)|.\n$$\n这里 $\\operatorname{IP}_\\xi(B)$ 是 $B$ 中在 $\\xi$ 下内部被动的元素所成的集合。 同一个次序 $\\xi$ 用于构造双射和计算每个基的内部被动性。",
+      "title": "Corry 等人关于 coparking function 双射保活性的底集次序问题 6.7"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-042338-F519-CorryQuestion67CoparkingActivityOrder",
+  "review_scope": {
+    "boundary_cases": "The empty ground and the zero-corank cycle family are admitted. The empty computation returns the zero vector, the empty sum is zero, and the full-ground basis has no exchange element.",
+    "correspondence": {
+      "conclusion": "A single linear order on the ground set is to make the output degree equal to the internally passive element count for every basis in the same matroid and cycle system.",
+      "correspondence": "The order is represented by rank under a permutation in both the maximum selection and the smaller-element exchange. The option result fixes the output to the basis-to-coparking computation, and its coordinate sum is compared with the filter cardinality.",
+      "definitions": "Section 2.1 defines rank, corank and cycles. Definitions 3.1, 3.3 and 4.1 specify the unique union, cycle system, coparking condition and degree. Algorithm 2 and Section 6.3 specify the two sides of the equality.",
+      "hypotheses": "The frozen statement ranges over finite matroids together with a given cycle system and uses a basis as input. The cycle system has corank many cycles and a dependent unique union for every nonempty subfamily.",
+      "reviewer": "site-review-XvcTHfbMUkN0QXns0eyGVHIBp8HrEipyLhvCx9HYIN8",
+      "scope": "The audit covers the full finite Question 6.7 for the particular bijection of Section 5.2, and follows Definition 3.3 so its scope includes general cycle systems.",
+      "source_statement": "Question 6.7 and its lead-in in Section 6.3, page 23, ask for a ground-set order under which the Section 5.2 bijection preserves activity. The lead-in identifies the statistic as the number of internally passive elements."
+    },
+    "dependencies": "The target imports Mathlib for the matroid and finite-set definitions and uses Section 5.2 of the paper for the mathematical correspondence of the algorithm. The proposition has no TrureTuring proof import.",
+    "domains": "Finite ground sets are relabeled by Fin n, bases and cycles are represented by finite subsets, and Fin g indexes the cycle family. The permutations assign distinct ranks to the ground elements.",
+    "nonvacuity": "When an active subfamily is nonempty, its original unique union contains an element outside the input basis since it contains a circuit. That element survives the edits to working cycles, so the maximum selection can continue.",
+    "preparer": "site-publication-ef8deb0e4284b799897a1496b9c531cf57f5e27e",
+    "reviewer": "site-review-XvcTHfbMUkN0QXns0eyGVHIBp8HrEipyLhvCx9HYIN8",
+    "source_sha256": "df6e5d4cf29c1447d587919cb646b22c8f674eefb0c018aff0310d7338cf0e54",
+    "target_digest": "62bf0295a64b4ec8e329f8e492592d65ea65d55d4cbe2dbf89a904bf3393b777"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Scott Corry",
+      "Anton Dochtermann",
+      "Solís McClain",
+      "David Perkinson",
+      "Lixing Yi"
+    ],
+    "locator": "§6.3, Question 6.7 and its lead-in, p. 23 (printed and PDF page). Internal passivity is defined in §6.3, p. 22. The specified bijection is in §5.2, pp. 19–21.",
+    "path": "README.md",
+    "prior_credit": "Corry, Dochtermann, McClain, Perkinson, and Yi construct the specified bijection in Section 5.2. Their Theorem 4.5 and the activity interpretation in Section 6.3 identify the degree distribution with the distribution of the number of internally passive elements. Section 6.3 poses the order-existence question for the specified bijection.",
+    "revision": "ef8deb0e4284b799897a1496b9c531cf57f5e27e",
+    "sha256": "df6e5d4cf29c1447d587919cb646b22c8f674eefb0c018aff0310d7338cf0e54"
+  },
+  "source_digest": "df6e5d4cf29c1447d587919cb646b22c8f674eefb0c018aff0310d7338cf0e54",
+  "sources": {
+    "README.md": {
+      "sha256": "df6e5d4cf29c1447d587919cb646b22c8f674eefb0c018aff0310d7338cf0e54"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\n/-- The elements that occur in exactly one cycle with an index in `active`. -/\ndef CorryActivityOrder.uniqueUnion {n g : ℕ}\n    (C : Fin g → Finset (Fin n)) (active : Finset (Fin g)) : Finset (Fin n) :=\n  Finset.univ.filter fun e => (active.filter fun i => e ∈ C i).card = 1\n\n/-- Definitions 3.1 and 3.3, for a matroid with ground set `Fin n`.\nThe unique-union condition also rules out repeated members. -/\ndef CorryActivityOrder.IsCycleSystem {n g : ℕ}\n    (M : Matroid (Fin n)) (C : Fin g → Finset (Fin n)) : Prop :=\n  (∃ B : Finset (Fin n), M.IsBase (B : Set (Fin n)) ∧ g = n - B.card) ∧\n  (∀ i e, e ∈ C i →\n    ∃ D : Finset (Fin n), M.IsCircuit (D : Set (Fin n)) ∧ e ∈ D ∧ D ⊆ C i) ∧\n  ∀ active : Finset (Fin g), active.Nonempty →\n    ¬ M.Indep (CorryActivityOrder.uniqueUnion C active : Set (Fin n))\n\n/-- Definition 4.1. -/\ndef CorryActivityOrder.IsCoparking {n g : ℕ}\n    (C : Fin g → Finset (Fin n)) (a : Fin g → ℕ) : Prop :=\n  ∀ active : Finset (Fin g), active.Nonempty →\n    ∃ i ∈ active, a i < (C i ∩ CorryActivityOrder.uniqueUnion C active).card\n\n/-- Algorithm 2 in Section 5.2, with elements ordered by their ranks under `order`.\nEach step removes the chosen element from the union of the active cycles,\nso `n` steps suffice from the initial state. The increments accumulate\nas the recursion returns. -/\nnoncomputable def CorryActivityOrder.basisToCoparking {n g : ℕ}\n    (order : Equiv.Perm (Fin n)) (B : Finset (Fin n)) :\n    ℕ → Finset (Fin g) → (Fin g → Finset (Fin n)) → Option (Fin g → ℕ)\n  | 0, active, _ => if active = ∅ then some (fun _ => 0) else none\n  | steps + 1, active, C =>\n    if active = ∅ then some (fun _ => 0)\n    else\n      let ranks := (CorryActivityOrder.uniqueUnion C active).map order.toEmbedding\n      if h : ranks.Nonempty then\n        let e := order.symm (ranks.max' h)\n        let containing := active.filter fun i => e ∈ C i\n        if hi : containing.Nonempty then\n          let i := containing.max' hi\n          if e ∈ B then\n            let nextCycles := fun j => if j = i then (C j).erase e else C j\n            (CorryActivityOrder.basisToCoparking order B steps active nextCycles).map fun a j =>\n              if j = i then a j + 1 else a j\n          else CorryActivityOrder.basisToCoparking order B steps (active.erase i) C\n        else none\n      else none\n\n/-- Internal passivity in Section 6.3, using the same ranks as Algorithm 2. -/\nnoncomputable def CorryActivityOrder.internalPassiveCount {n : ℕ}\n    (M : Matroid (Fin n)) (order : Equiv.Perm (Fin n)) (B : Finset (Fin n)) : ℕ := by\n  classical\n  exact (B.filter fun e =>\n    ∃ f : Fin n, f ∉ B ∧ order f < order e ∧\n      M.IsBase (↑(insert f (B.erase e)) : Set (Fin n))).card\n\n/-- Corry, Dochtermann, McClain, Perkinson and Yi, Question 6.7. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (n g : ℕ) (M : Matroid (Fin n)) (C : Fin g → Finset (Fin n)),\n    M.E = Set.univ →\n    CorryActivityOrder.IsCycleSystem M C →\n    ∃ order : Equiv.Perm (Fin n), ∀ B : Finset (Fin n),\n      M.IsBase (B : Set (Fin n)) →\n      ∃ a : Fin g → ℕ,\n        CorryActivityOrder.basisToCoparking order B n Finset.univ C = some a ∧\n        CorryActivityOrder.IsCoparking C a ∧\n        (∑ i : Fin g, a i) = CorryActivityOrder.internalPassiveCount M order B\n",
+    "state": "preparing",
+    "target_digest": "62bf0295a64b4ec8e329f8e492592d65ea65d55d4cbe2dbf89a904bf3393b777"
+  },
+  "target_id": "proposition"
+}
