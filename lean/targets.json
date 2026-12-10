@@ -9,5 +9,37 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-042338-F519-CorryQuestion67CoparkingActivityOrder",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "For every finite matroid $M$ and every cycle system $\\mathcal C$ of $M$, does there exist a linear order $\\xi$ on the ground set $E(M)$ such that, for every basis $B$ of $M$, the coparking function $\\Phi_{\\mathcal C,\\xi}(B)$ assigned to $B$ by the bijection of Section 5.2 satisfies\n$$\n\\deg\\bigl(\\Phi_{\\mathcal C,\\xi}(B)\\bigr)=|\\operatorname{IP}_\\xi(B)|.\n$$\nHere $\\operatorname{IP}_\\xi(B)$ is the set of internally passive elements of $B$ under $\\xi$. The same order $\\xi$ determines the bijection and the internal passivity of every basis.",
+          "title": "Corry et al.’s Question 6.7 on an activity-preserving order for the coparking bijection",
+          "value": "The question asks whether the deletion–contraction bijection can realize the equality of these two distributions basis by basis using a single order of the ground set."
+        },
+        "zh": {
+          "statement": "给定任意有限拟阵 $M$ 及其任意环系 $\\mathcal C$，是否存在底集 $E(M)$ 上的线性次序 $\\xi$，使得对 $M$ 的每个基 $B$，第 5.2 节双射为 $B$ 指定的 coparking function $\\Phi_{\\mathcal C,\\xi}(B)$ 都满足\n$$\n\\deg\\bigl(\\Phi_{\\mathcal C,\\xi}(B)\\bigr)=|\\operatorname{IP}_\\xi(B)|.\n$$\n这里 $\\operatorname{IP}_\\xi(B)$ 是 $B$ 中在 $\\xi$ 下内部被动的元素所成的集合。 同一个次序 $\\xi$ 用于构造双射和计算每个基的内部被动性。",
+          "title": "Corry 等人关于 coparking function 双射保活性的底集次序问题 6.7",
+          "value": "这道题问删除–收缩双射能否借助同一个底集次序，把两个统计量的分布相等落实到每一个基。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Scott Corry",
+          "Anton Dochtermann",
+          "Solís McClain",
+          "David Perkinson",
+          "Lixing Yi"
+        ],
+        "locator": "§6.3, Question 6.7 and its lead-in, p. 23 (printed and PDF page). Internal passivity is defined in §6.3, p. 22. The specified bijection is in §5.2, pp. 19–21.",
+        "path": "README.md",
+        "prior_credit": "Corry, Dochtermann, McClain, Perkinson, and Yi construct the specified bijection in Section 5.2. Their Theorem 4.5 and the activity interpretation in Section 6.3 identify the degree distribution with the distribution of the number of internally passive elements. Section 6.3 poses the order-existence question for the specified bijection.",
+        "revision": "ef8deb0e4284b799897a1496b9c531cf57f5e27e",
+        "sha256": "df6e5d4cf29c1447d587919cb646b22c8f674eefb0c018aff0310d7338cf0e54"
+      },
+      "state": "preparing",
+      "target_digest": "62bf0295a64b4ec8e329f8e492592d65ea65d55d4cbe2dbf89a904bf3393b777"
+    }
+  }
 }
